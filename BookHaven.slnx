@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="BookHaven.API/BookHaven.API.csproj" />
+  <Project Path="BookHaven.Tests/BookHaven.Tests.csproj" Id="717bcc7a-5e76-464b-a6fd-720ede74ef52" />
   <Project Path="BookHaven.Utility/BookHaven.Utility.csproj" Id="efca0d39-509a-496c-b7b1-f85533d3d5b8" />
 </Solution>

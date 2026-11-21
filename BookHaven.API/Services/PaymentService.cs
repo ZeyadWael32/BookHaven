@@ -110,49 +110,49 @@ public class PaymentService : IPaymentService
                     return;
 
         switch (stripeEvent.Type)
-            {
-                case EventTypes.CheckoutSessionCompleted:
-                case EventTypes.CheckoutSessionAsyncPaymentSucceeded:
-                    if (stripeEvent.Type == EventTypes.CheckoutSessionCompleted && session.PaymentStatus != "paid") return; // Ensure the payment was successful
-                    if (order.PaymentStatus == SD.PaymentStatus.Paid)
+        {
+            case EventTypes.CheckoutSessionCompleted:
+            case EventTypes.CheckoutSessionAsyncPaymentSucceeded:
+                if (stripeEvent.Type == EventTypes.CheckoutSessionCompleted && session.PaymentStatus != "paid") return; // Ensure the payment was successful
+                if (order.PaymentStatus == SD.PaymentStatus.Paid)
+                {
+                    // If the order is already marked as paid, we can check if it was cancelled and needs a refund
+                    if (order.OrderStatus == SD.OrderStatus.Cancelled)
                     {
-                        // If the order is already marked as paid, we can check if it was cancelled and needs a refund
-                        if (order.OrderStatus == SD.OrderStatus.Cancelled)
-                        {
-                            await RefundAsync(order, cancellationToken);
-                            return;
-                        }
+                        await RefundAsync(order, cancellationToken);
+                        return;
                     }
+                }
                 // If the order is marked as refunded or refund pending, we don't need to process it again
                 if (order.PaymentStatus == SD.PaymentStatus.RefundPending || order.PaymentStatus == SD.PaymentStatus.Refunded)
-                        return;
+                    return;
 
                 if (session.Currency != "usd")
-                        throw new InvalidOperationException($"Unexpected currency for order {orderId}: {session.Currency}");
+                    throw new InvalidOperationException($"Unexpected currency for order {orderId}: {session.Currency}");
 
-                    if (session.AmountTotal != decimal.ToInt64(decimal.Round(order.OrderTotal * 100m, 0, MidpointRounding.AwayFromZero)))
-                        throw new InvalidOperationException($"Payment amount mismatch for order {orderId}");
+                if (session.AmountTotal != decimal.ToInt64(decimal.Round(order.OrderTotal * 100m, 0, MidpointRounding.AwayFromZero)))
+                    throw new InvalidOperationException($"Payment amount mismatch for order {orderId}");
 
-                    order.PaymentStatus = SD.PaymentStatus.Paid;
-                    order.PaymentDate = DateTime.UtcNow;
-                    order.PaymentIntentId = session.PaymentIntentId;
-                    order.StripeSessionId = session.Id;
+                order.PaymentStatus = SD.PaymentStatus.Paid;
+                order.PaymentDate = DateTime.UtcNow;
+                order.PaymentIntentId = session.PaymentIntentId;
+                order.StripeSessionId = session.Id;
+                await _unitOfWork.SaveAsync(cancellationToken);
+
+                if (order.OrderStatus == SD.OrderStatus.Cancelled)
+                    await RefundAsync(order, cancellationToken);
+
+                break;
+
+            case EventTypes.CheckoutSessionAsyncPaymentFailed:
+                if (order.PaymentStatus == SD.PaymentStatus.Pending)
+                {
+                    order.PaymentStatus = SD.PaymentStatus.Failed;
                     await _unitOfWork.SaveAsync(cancellationToken);
-
-                    if (order.OrderStatus == SD.OrderStatus.Cancelled)
-                        await RefundAsync(order, cancellationToken);
-
-                    break;
-
-                case EventTypes.CheckoutSessionAsyncPaymentFailed:
-                    if (order.PaymentStatus == SD.PaymentStatus.Pending)
-                    {
-                        order.PaymentStatus = SD.PaymentStatus.Failed;
-                        await _unitOfWork.SaveAsync(cancellationToken);
-                    }
-                    break;
-            }
+                }
+                break;
         }
+    }
 
     public async Task RefundAsync(OrderHeader order, CancellationToken cancellationToken = default)
     {
