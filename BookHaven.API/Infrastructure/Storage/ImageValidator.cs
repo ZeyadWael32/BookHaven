@@ -8,7 +8,8 @@ public static class ImageValidator
     {
         { ".jpg", new byte[] { 0xFF, 0xD8, 0xFF } },
         { ".jpeg", new byte[] { 0xFF, 0xD8, 0xFF } },
-        { ".png", new byte[] { 0x89, 0x50, 0x4E, 0x47 } }
+        { ".png", new byte[] { 0x89, 0x50, 0x4E, 0x47 } },
+        { ".webp", new byte[] { 0x52, 0x49, 0x46, 0x46 } }
     };
 
     public static async Task<(string? Extension, string? ErrorMessage)> ValidateImageAsync(IFormFile file, CancellationToken cancellationToken = default)
@@ -18,7 +19,7 @@ public static class ImageValidator
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!ImageSignatures.TryGetValue(extension, out var signature)) // compare file signature with the expected signature and out true if it matches
-            return (null, "Only .jpeg, .jpg and .png images are allowed.");
+            return (null, "Only .jpeg, .jpg and .png and .webp images are allowed.");
 
         // check the real content of the file by reading the first few bytes and comparing it with the expected signature
         await using (var stream = file.OpenReadStream()) // Open the file stream for reading

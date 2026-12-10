@@ -34,6 +34,40 @@ public class BookService : IBookService
             pageSize: query.PageSize,
             pageNumber: query.PageNumber);
 
+        if (!string.IsNullOrEmpty(query.SortBy))
+        {
+            switch (query.SortBy.ToLower())
+            {
+                case "title":
+                    books = query.SortOrder?.ToLower() == "desc"
+                        ? books.OrderByDescending(b => b.Title)
+                        : books.OrderBy(b => b.Title);
+                    break;
+                case "author":
+                    books = query.SortOrder?.ToLower() == "desc"
+                        ? books.OrderByDescending(b => b.Author.Name)
+                        : books.OrderBy(b => b.Author.Name);
+                    break;
+                case "category":
+                    books = query.SortOrder?.ToLower() == "desc"
+                        ? books.OrderByDescending(b => b.Category.Name)
+                        : books.OrderBy(b => b.Category.Name);
+                    break;
+                case "publishedyear":
+                    books = query.SortOrder?.ToLower() == "desc"
+                        ? books.OrderByDescending(b => b.PublishedYear)
+                        : books.OrderBy(b => b.PublishedYear);
+                    break;
+                case "price":
+                    books = query.SortOrder?.ToLower() == "desc"
+                        ? books.OrderByDescending(b => b.Price)
+                        : books.OrderBy(b => b.Price);
+                    break;
+                default:
+                    throw new ArgumentException($"Invalid SortBy value: {query.SortBy}. Valid values are: Title, Author, Category, PublishedYear, Price.");
+            }
+        }
+
         var totalCount = await _unitOfWork.Books.CountAsync(filter, cancellationToken);
 
         return new PagedResponse<BookDto>

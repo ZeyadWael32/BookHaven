@@ -19,6 +19,7 @@ public class BooksController : ApiControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     [ResponseCache(CacheProfileName = "Default30")]
     [ProducesResponseType(typeof(PagedResponse<BookDto>),StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
