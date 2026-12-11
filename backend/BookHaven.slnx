@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BookHaven.API/BookHaven.API.csproj" />
+  <Project Path="BookHaven.Tests/BookHaven.Tests.csproj" />
+  <Project Path="BookHaven.Utility/BookHaven.Utility.csproj" />
+</Solution>

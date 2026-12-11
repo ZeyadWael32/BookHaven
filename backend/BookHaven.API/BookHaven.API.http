@@ -1,6 +1,6 @@
 @BookHaven.API_HostAddress = http://localhost:5208
 
-GET {{BookHaven.API_HostAddress}}/weatherforecast/
+GET {{BookHaven.API_HostAddress}}/api/books
 Accept: application/json
 
 ###
