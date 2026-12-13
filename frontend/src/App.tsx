@@ -1,10 +1,25 @@
-export default function App() {
+import { Routes, Route } from "react-router-dom";
+import Layout from "./components/Layout";
+import Home from "./pages/Home";
+import Shop from "./pages/Shop";
+import Cart from "./pages/Cart";
+import About from "./pages/About";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+
+function App() {
   return (
-    <div className="min-h-screen bg-cream p-10">
-      <h1 className="font-serif text-4xl font-bold text-gold">BookHaven</h1>
-      <p className="mt-2 font-sans text-navy">
-        Tailwind, fonts, and colors are working.
-      </p>
-    </div>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
+    </Routes>
   );
 }
+
+export default App;
