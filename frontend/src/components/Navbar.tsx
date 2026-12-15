@@ -10,7 +10,7 @@ const links = [
   { name: "About", path: "/about" },
 ];
 
-export const Navbar = () => {
+export default function Navbar() {
   const [isDark, setDark] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === "/";
@@ -74,4 +74,4 @@ export const Navbar = () => {
       </div>
     </nav>
   );
-};
+}
