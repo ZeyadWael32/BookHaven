@@ -40,7 +40,7 @@ export default function Hero() {
       <a
         href="#recommended"
         aria-label="Scroll down"
-        className="absolute bottom-14.5 left-1/2 flex h-12 w-7 z-10 -translate-x-1/2 items-end justify-center rounded-full border-2 border-white pb-1 text-white transition-all duration-200 hover:text-cream hover:translate-y-[-2px] hover:border-cream/70"
+        className="absolute bottom-14.5 left-1/2 h-12 w-7 z-10 -translate-x-1/2 items-end justify-center rounded-full border-2 border-white pb-1 text-white transition-all duration-200 hover:text-cream hover:translate-y-[-2px] hover:border-cream/70 hidden md:flex"
       >
         <ArrowDown className="h-4 w-4 animate-bounce" />
       </a>

@@ -65,9 +65,9 @@ export default function Navbar() {
           {/* Theme Icon */}
           <button onClick={() => setDark(!isDark)}>
             {isDark ? (
-              <Sun size={30} className="text-gold" fill="currentColor" />
-            ) : (
               <Moon size={30} className="text-navy" fill="currentColor" />
+            ) : (
+              <Sun size={30} className="text-gold" fill="currentColor" />
             )}
           </button>
         </div>

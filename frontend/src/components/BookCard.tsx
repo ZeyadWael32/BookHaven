@@ -39,6 +39,7 @@ export default function BookCard({ book, onAddToCart, onViewDetails }: Props) {
         ${book.price.toFixed(2)}
       </p>
 
+      {/* Only shows if a page passes onViewDetails (conditional rendering) */}
       {onViewDetails && (
         <button
           onClick={() => onViewDetails?.(book)}
