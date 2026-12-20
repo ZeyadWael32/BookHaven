@@ -6,17 +6,31 @@ interface Props {
   book: Book;
   onAddToCart?: (book: Book) => void;
   onViewDetails?: (book: Book) => void;
+  compact?: boolean;
 }
 
-export default function BookCard({ book, onAddToCart, onViewDetails }: Props) {
+export default function BookCard({
+  book,
+  onAddToCart,
+  onViewDetails,
+  compact = false,
+}: Props) {
   const [imageFailed, setImageFailed] = useState(false); // State to track if the image failed to load
 
   return (
-    <article className="flex flex-col rounded-2xl border border-gold/20 bg-card p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-      {/* Cover */}
-      <div className="mx-auto aspect-2/3 w-36 overflow-hidden rounded-md shadow-md">
-        {imageFailed ? (
-          <div className="flex h-full items-center justify-center bg-navy p-3 text-center font-serif text-sm text-white">
+    <article
+      className={`rounded-2xl border border-gold/20 bg-card p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md ${
+        compact ? "flex items-start gap-4" : "flex flex-col"
+      }`}
+    >
+      {/* Cover: small on the left in compact mode, big and centered otherwise */}
+      <div
+        className={`aspect-2/3 shrink-0 overflow-hidden rounded-md shadow-md ${
+          compact ? "w-20" : "mx-auto w-36"
+        }`}
+      >
+        {imageFailed || !book.coverImageUrl ? (
+          <div className="flex h-full items-center justify-center bg-navy p-2 text-center font-serif text-xs text-white">
             {book.title}
           </div>
         ) : (
@@ -29,36 +43,51 @@ export default function BookCard({ book, onAddToCart, onViewDetails }: Props) {
         )}
       </div>
 
-      {/* Info */}
-      <h3 className="mt-4 h-7 line-clamp-1 font-serif text-lg font-semibold leading-snug text-ink">
-        {book.title}
-      </h3>
-      <p className="text-sm text-ink/70">{book.authorName}</p>
-
-      <p className=" font-serif text-lg font-bold text-ink">
-        ${book.price.toFixed(2)}
-      </p>
-
-      {/* Only shows if a page passes onViewDetails (conditional rendering) */}
-      {onViewDetails && (
-        <button
-          onClick={() => onViewDetails?.(book)}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90"
+      {/* Info: wrapped in one div so it stays together next to the cover */}
+      <div className={compact ? "min-w-0 flex-1" : "w-full"}>
+        <h3
+          className={`line-clamp-1 font-serif font-semibold leading-snug text-ink ${
+            compact ? "text-base" : "mt-4 h-7 text-lg"
+          }`}
         >
-          View Details
-        </button>
-      )}
+          {book.title}
+        </h3>
+        <p className="text-sm text-ink/70">{book.authorName}</p>
 
-      {/* Only shows if a page passes onAddToCart (conditional rendering) */}
-      {onAddToCart && (
-        <button
-          onClick={() => onAddToCart(book)}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90"
-        >
-          <ShoppingCart className="h-4 w-4" />
-          Add to cart
-        </button>
-      )}
+        <p className="font-serif text-lg font-bold text-ink">
+          ${book.price.toFixed(2)}
+        </p>
+
+        {/* Buttons only render if a page passes a handler */}
+        {(onViewDetails || onAddToCart) && (
+          <div
+            className={`mt-3 flex gap-2 ${compact ? "flex-row" : "flex-col"}`}
+          >
+            {onViewDetails && (
+              <button
+                onClick={() => onViewDetails(book)}
+                className={`flex items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90 ${
+                  compact ? "px-5" : "w-full"
+                }`}
+              >
+                View Details
+              </button>
+            )}
+
+            {onAddToCart && (
+              <button
+                onClick={() => onAddToCart(book)}
+                className={`flex items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90 ${
+                  compact ? "px-5" : "w-full"
+                }`}
+              >
+                <ShoppingCart className="h-4 w-4" />
+                Add to cart
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </article>
   );
 }
