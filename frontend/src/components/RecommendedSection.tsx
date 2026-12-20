@@ -4,7 +4,7 @@ import SectionHeader from "./SectionHeader";
 
 export default function RecommendedSection() {
   return (
-    <section id="recommended" className="scroll-mt-20 bg-cream pb-20">
+    <section id="recommended" className="scroll-mt-20 bg-page pb-20">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeader
           title="Recommended for you"

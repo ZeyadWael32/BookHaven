@@ -12,7 +12,7 @@ export default function BookCard({ book, onAddToCart, onViewDetails }: Props) {
   const [imageFailed, setImageFailed] = useState(false); // State to track if the image failed to load
 
   return (
-    <article className="flex flex-col rounded-2xl border border-gold/20 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+    <article className="flex flex-col rounded-2xl border border-gold/20 bg-card p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       {/* Cover */}
       <div className="mx-auto aspect-2/3 w-36 overflow-hidden rounded-md shadow-md">
         {imageFailed ? (
@@ -30,12 +30,12 @@ export default function BookCard({ book, onAddToCart, onViewDetails }: Props) {
       </div>
 
       {/* Info */}
-      <h3 className="mt-4 h-7 line-clamp-1 font-serif text-lg font-semibold leading-snug text-navy">
+      <h3 className="mt-4 h-7 line-clamp-1 font-serif text-lg font-semibold leading-snug text-ink">
         {book.title}
       </h3>
-      <p className="text-sm text-navy/70">{book.authorName}</p>
+      <p className="text-sm text-ink/70">{book.authorName}</p>
 
-      <p className=" font-serif text-lg font-bold text-navy">
+      <p className=" font-serif text-lg font-bold text-ink">
         ${book.price.toFixed(2)}
       </p>
 

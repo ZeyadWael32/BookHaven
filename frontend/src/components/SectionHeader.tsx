@@ -12,10 +12,10 @@ export default function SectionHeader({ title, subtitle, linkTo }: Props) {
     <div className="flex items-end justify-between gap-4">
       <div className="flex-1">
         <div className="flex items-center gap-4">
-          <h2 className="font-serif text-3xl font-bold text-navy">{title}</h2>
+          <h2 className="font-serif text-3xl font-bold text-ink">{title}</h2>
           <span className="hidden h-px w-40 bg-gold sm:block" />
         </div>
-        <p className="mt-1 font-serif text-navy/80">{subtitle}</p>
+        <p className="mt-1 font-serif text-ink/80">{subtitle}</p>
       </div>
 
       <Link

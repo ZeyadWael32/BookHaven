@@ -3,12 +3,34 @@
 /* When an element is inside something with the dark class, activate its dark: styles. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Define the color palette. */
 @theme {
   --color-navy: #1B2F55;
   --color-gold: #C8892B;
   --color-cream: #FAF3EA;
   --font-serif: "Playfair Display", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
+}
+
+/* default color variables for the light theme. */
+:root {
+  --page: #FAF3EA;
+  --card: #FFFFFF;
+  --ink: #1B2F55;
+}
+
+/* color variables for the dark theme. */
+.dark {
+  --page: #0F1A2E;
+  --card: #1A2A47;
+  --ink: #F3E9D8;
+}
+
+/* Register dynamic colors with Tailwind. (change based on the current theme) */
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
 }
 
 html {
@@ -21,4 +43,6 @@ html::-webkit-scrollbar {
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--page);
+  color: var(--ink);
 }
