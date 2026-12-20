@@ -19,11 +19,11 @@ export default function Hero() {
             <span className="h-px w-20 bg-gold" />
           </div>
 
-          <h1 className="font-serif text-8xl font-bold text-navy drop-shadow-lg">
+          <h1 className="font-serif text-8xl font-bold text-navy/90 drop-shadow-lg dark:text-navy">
             Your One-Stop Bookstore
           </h1>
 
-          <p className="max-w-md font-serif text-2xl text-navy/80">
+          <p className="max-w-md font-serif text-2xl text-navy/80 dark:text-navy/90">
             Discover stories, explore new worlds, and find your next favorite
             book.
           </p>

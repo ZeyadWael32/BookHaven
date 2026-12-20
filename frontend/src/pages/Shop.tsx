@@ -1,3 +1,9 @@
+import FilterSidebar from "../components/FilterSidebar";
+
 export default function Shop() {
-  return <h1 className="text-4xl font-serif text-ink p-10">Shop Page</h1>;
+  return (
+    <div className="mt-10 grid gap-8 lg:grid-cols-[260px_1fr]">
+      <FilterSidebar />
+    </div>
+  );
 }

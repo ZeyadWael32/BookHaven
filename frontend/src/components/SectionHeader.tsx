@@ -20,7 +20,7 @@ export default function SectionHeader({ title, subtitle, linkTo }: Props) {
 
       <Link
         to={linkTo}
-        className="flex items-center gap-1 font-medium text-gold hover:opacity-80"
+        className="flex items-center gap-1 font-medium text-gold hover:opacity-80 transition-opacity duration-200"
       >
         View all
         <ArrowRight className="h-4 w-4" />

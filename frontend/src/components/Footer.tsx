@@ -32,7 +32,7 @@ export default function Footer() {
             <Link
               key={link.to}
               to={link.to}
-              className="text-sm hover:text-gold transition-colors duration-200"
+              className="text-sm hover:text-white/70 transition-colors duration-200"
             >
               {link.label}
             </Link>
@@ -45,7 +45,7 @@ export default function Footer() {
               key={label}
               href="#"
               aria-label={label}
-              className="hover:text-gold transition-colors duration-200"
+              className="hover:text-white/70 transition-colors duration-200"
             >
               <Icon className="h-6 w-6" />
             </a>
