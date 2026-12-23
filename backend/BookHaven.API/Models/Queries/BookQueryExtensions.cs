@@ -13,6 +13,8 @@ public static class BookQueryExtensions
             (parameters.AuthorId == null || book.AuthorId == parameters.AuthorId) &&
             (parameters.CategoryId == null || book.CategoryId == parameters.CategoryId) &&
             (parameters.PublishedYearFrom == null || book.PublishedYear >= parameters.PublishedYearFrom) &&
-            (parameters.PublishedYearTo == null || book.PublishedYear <= parameters.PublishedYearTo);
+            (parameters.PublishedYearTo == null || book.PublishedYear <= parameters.PublishedYearTo) &&
+            (parameters.MinPrice == null || book.Price >= parameters.MinPrice) &&
+            (parameters.MaxPrice == null || book.Price <= parameters.MaxPrice);
     }
 }

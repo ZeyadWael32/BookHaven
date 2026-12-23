@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ShoppingCart } from "lucide-react";
 import type { Book } from "../types/book";
+import assetUrl from "../services/asset-url";
 
 interface Props {
   book: Book;
@@ -15,7 +16,8 @@ export default function BookCard({
   onViewDetails,
   compact = false,
 }: Props) {
-  const [imageFailed, setImageFailed] = useState(false); // State to track if the image failed to load
+  const [imageFailed, setImageFailed] = useState(false);
+  const coverSrc = assetUrl(book.coverImageUrl);
 
   return (
     <article
@@ -23,19 +25,18 @@ export default function BookCard({
         compact ? "flex items-start gap-4" : "flex flex-col"
       }`}
     >
-      {/* Cover: small on the left in compact mode, big and centered otherwise */}
       <div
         className={`aspect-2/3 shrink-0 overflow-hidden rounded-md shadow-md ${
           compact ? "w-20" : "mx-auto w-36"
         }`}
       >
-        {imageFailed || !book.coverImageUrl ? (
+        {imageFailed || !coverSrc ? (
           <div className="flex h-full items-center justify-center bg-navy p-2 text-center font-serif text-xs text-white">
             {book.title}
           </div>
         ) : (
           <img
-            src={book.coverImageUrl}
+            src={coverSrc}
             alt={book.title}
             onError={() => setImageFailed(true)}
             className="h-full w-full object-cover"
@@ -43,7 +44,6 @@ export default function BookCard({
         )}
       </div>
 
-      {/* Info: wrapped in one div so it stays together next to the cover */}
       <div className={compact ? "min-w-0 flex-1" : "w-full"}>
         <h3
           className={`line-clamp-1 font-serif font-semibold leading-snug text-ink ${
@@ -53,12 +53,10 @@ export default function BookCard({
           {book.title}
         </h3>
         <p className="text-sm text-ink/70">{book.authorName}</p>
-
         <p className="font-serif text-lg font-bold text-ink">
           ${book.price.toFixed(2)}
         </p>
 
-        {/* Buttons only render if a page passes a handler */}
         {(onViewDetails || onAddToCart) && (
           <div
             className={`mt-3 flex gap-2 ${compact ? "flex-row" : "flex-col"}`}
@@ -73,7 +71,6 @@ export default function BookCard({
                 View Details
               </button>
             )}
-
             {onAddToCart && (
               <button
                 onClick={() => onAddToCart(book)}

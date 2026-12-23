@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 export default function Hero() {
   return (
     <section
-      className="relative h-[85vh] flex items-center justify-center bg-cover bg-center"
+      className="relative h-[90vh] flex items-center justify-center bg-cover bg-center"
       style={{ backgroundImage: "url('/images/hero.webp')" }}
     >
       <div className="absolute inset-0 bg-linear-to-r from-cream/30 via-cream/20 to-transparent dark:from-navy/0 dark:via-navy/0 dark:to-transparent" />
@@ -40,7 +40,7 @@ export default function Hero() {
       <a
         href="#recommended"
         aria-label="Scroll down"
-        className="absolute bottom-14.5 left-1/2 h-12 w-7 z-10 -translate-x-1/2 items-end justify-center rounded-full border-2 border-white pb-1 text-white transition-all duration-200 hover:text-cream hover:translate-y-[-2px] hover:border-cream/70 hidden md:flex dark:hover:text-navy dark:hover:border-navy/70"
+        className="absolute bottom-20 left-1/2 h-12 w-7 z-10 -translate-x-1/2 items-end justify-center rounded-full border-2 border-white pb-1 text-white transition-all duration-200 hover:text-cream hover:translate-y-[-2px] hover:border-cream/70 hidden md:flex dark:hover:text-navy dark:hover:border-navy/70"
       >
         <ArrowDown className="h-4 w-4 animate-bounce" />
       </a>

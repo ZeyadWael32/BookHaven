@@ -16,6 +16,9 @@ public class BookQueryParameters : IValidatableObject
     [Range(1, 100)] public int PageSize { get; set; } = 10;
     [Range(1, int.MaxValue)] public int PageNumber { get; set; } = 1;
 
+    [Range(0, 100000)] public decimal? MinPrice { get; set; }
+    [Range(0, 100000)] public decimal? MaxPrice { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (PublishedYearFrom.HasValue && PublishedYearTo.HasValue && PublishedYearFrom > PublishedYearTo)

@@ -1,109 +1,86 @@
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { mockBooks } from "../data/mockBooks";
-import type { FilterKey } from "../components/FilterSidebar";
-import { priceRanges, sortOptions } from "../data/shopFilters";
-import type { Book } from "../types/book";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { LayoutGrid, List, Search } from "lucide-react";
-import Pagination from "../components/Pagination";
 import BookCard from "../components/BookCard";
+import BookGridSkeleton from "../components/BookGridSkeleton";
 import FilterSidebar from "../components/FilterSidebar";
+import Pagination from "../components/Pagination";
+import { priceRanges, sortOptions } from "../data/shopFilters";
+import { useDebounce } from "../hooks/useDebounce";
+import type { Book } from "../types/book";
+import { getBooks } from "../services/api/books";
+import { getCategories } from "../services/api/categories";
 
 const PAGE_SIZE = 12;
 
-const categoryCounts: Record<string, number> = {};
-
-// Count the number of books in each category from the mockBooks data
-mockBooks.forEach((book) => {
-  categoryCounts[book.categoryName] =
-    (categoryCounts[book.categoryName] ?? 0) + 1;
-});
-
 export default function Shop() {
-  const [searchParams, setSearchParams] = useSearchParams(); // Get the current search parameters from the URL
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const q = searchParams.get("q") ?? ""; // search term query
+  const q = searchParams.get("q") ?? "";
   const sort = searchParams.get("sort") ?? "newest";
   const view = searchParams.get("view") ?? "grid";
-  const page = Number(searchParams.get("page")) ?? 1;
-  const selected: Record<FilterKey, string[]> = {
-    category: searchParams.getAll("category"),
-    price: searchParams.getAll("price"),
-  };
+  const page = Number(searchParams.get("page")) || 1;
+  const categoryId = Number(searchParams.get("category")) || null;
+  const priceId = searchParams.get("price");
+  const sortOption = sortOptions.find((o) => o.id === sort) ?? sortOptions[0];
+  const priceRange = priceRanges.find((r) => r.id === priceId);
 
-  function setParam(key: string, value: string | null) {
-    const params = new URLSearchParams(searchParams);
-    if (value) params.set(key, value);
-    else params.delete(key);
-    if (key !== "page") params.delete("page"); // Reset page to 1 when changing filters
-    setSearchParams(params, { replace: true });
+  function setParam(key: string, value: string) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key !== "page" && key !== "view") next.delete("page"); // Return to page one after changing filters
+    setSearchParams(next, { replace: true });
   }
 
-  function toggleFilter(key: FilterKey, value: string) {
-    const params = new URLSearchParams(searchParams);
-    const current = params.getAll(key);
-    if (current.includes(value)) {
-      params.delete(key);
-      const updated = current.filter((v) => v !== value);
-      updated.forEach((value) => params.append(key, value));
-    } else {
-      params.append(key, value);
-    }
-    params.delete("page");
-    setSearchParams(params, { replace: true });
-  }
+  // Debounced search input to avoid excessive API calls (after 4 seconds of inactivity)
+  const [searchText, setSearchText] = useState(q);
+  const debouncedSearch = useDebounce(searchText, 400);
+
+  useEffect(() => {
+    if (debouncedSearch !== q) setParam("q", debouncedSearch);
+  }, [debouncedSearch]);
 
   function clearFilters() {
-    const params = new URLSearchParams(searchParams);
-    ["q", "category", "price", "page"].forEach((key) => params.delete(key));
-    setSearchParams(params, { replace: true });
+    setSearchText("");
+    const next = new URLSearchParams(searchParams);
+    ["q", "category", "price", "page"].forEach((key) => next.delete(key));
+    setSearchParams(next, { replace: true });
   }
 
-  const filtered = mockBooks.filter((book) => {
-    const searchTerm = q.toLowerCase();
-    const matchesSearchTerm =
-      searchTerm === "" ||
-      book.title.toLowerCase().includes(searchTerm) ||
-      book.authorName.toLowerCase().includes(searchTerm);
-    const matchesCategory =
-      selected.category.length === 0 ||
-      selected.category.includes(book.categoryName);
-    const matchesPrice =
-      selected.price.length === 0 ||
-      priceRanges.some(
-        (range) =>
-          selected.price.includes(range.id) &&
-          book.price >= range.min &&
-          book.price <= range.max,
-      );
-
-    return matchesSearchTerm && matchesCategory && matchesPrice;
+  const booksQuery = useQuery({
+    queryKey: ["books", { q, categoryId, priceId, sort, page }],
+    queryFn: () =>
+      getBooks({
+        pageNumber: page,
+        pageSize: PAGE_SIZE,
+        searchTerm: q || undefined,
+        categoryId: categoryId ?? undefined,
+        minPrice: priceRange?.min,
+        maxPrice: priceRange?.max,
+        sortBy: sortOption.sortBy,
+        sortOrder: sortOption.sortOrder,
+      }),
+    placeholderData: keepPreviousData,
   });
 
-  const sorted = [...filtered].sort((a, b) => {
-    switch (sort) {
-      case "category":
-        return (
-          a.categoryName.localeCompare(b.categoryName) ||
-          a.title.localeCompare(b.title)
-        );
-      case "price-asc":
-        return a.price - b.price;
-      case "price-desc":
-        return b.price - a.price;
-      case "title":
-        return a.title.localeCompare(b.title);
-      default:
-        return b.publishedYear - a.publishedYear;
-    }
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: getCategories,
+    staleTime: 5 * 60 * 1000,
   });
 
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-  const currentPage = Math.min(Math.max(1, page), totalPages);
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const paginated = sorted.slice(startIndex, startIndex + PAGE_SIZE);
+  const data = booksQuery.data;
+  const books = data?.items ?? [];
+  const start = data ? (data.pageNumber - 1) * data.pageSize + 1 : 0;
 
+  const gridClasses =
+    view === "grid" ? "grid gap-6 sm:grid-cols-2 xl:grid-cols-4" : "space-y-4";
+
+  // temporary
   const handleAddToCart = (book: Book) =>
-    console.log("Add to cart:", book.title); // temporary placeholder
+    console.log("Add to cart:", book.title);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-10">
@@ -127,9 +104,9 @@ export default function Shop() {
             <Search className="h-4 w-4 text-ink/60" />
             <input
               type="text"
-              value={q}
-              onChange={(e) => setParam("q", e.target.value)}
-              placeholder="Search for books..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search by title..."
               className="w-48 bg-transparent text-sm text-ink outline-none placeholder:text-ink/50"
             />
           </div>
@@ -174,55 +151,71 @@ export default function Shop() {
       {/* Sidebar + results */}
       <div className="mt-10 grid gap-8 lg:grid-cols-[260px_1fr]">
         <FilterSidebar
-          categoryCounts={categoryCounts}
-          selected={selected}
-          onToggle={toggleFilter}
+          categories={categoriesQuery.data?.items ?? []}
+          selectedCategoryId={categoryId}
+          onSelectCategory={(id) => setParam("category", id ? String(id) : "")}
+          selectedPriceId={priceId}
+          onSelectPrice={(id) => setParam("price", id ?? "")}
           onClear={clearFilters}
         />
 
         <section>
-          <p className="mb-5 font-serif text-lg font-medium text-ink">
-            {sorted.length === 0
-              ? "Showing 0 books"
-              : `Showing ${startIndex + 1}–${startIndex + paginated.length} of ${sorted.length} books`}
-          </p>
-
-          {paginated.length === 0 ? (
-            <div className="rounded-2xl border border-gold/20 bg-card p-10 text-center">
-              <p className="font-serif text-xl text-ink">
-                No books match your search.
-              </p>
-              <button
-                onClick={clearFilters}
-                className="mt-3 font-medium text-gold hover:opacity-80"
-              >
-                Clear filters
-              </button>
-            </div>
-          ) : (
-            <div
-              className={
-                view === "grid"
-                  ? "grid gap-6 sm:grid-cols-2 xl:grid-cols-4"
-                  : "space-y-4"
-              }
-            >
-              {paginated.map((book) => (
-                <BookCard
-                  key={book.id}
-                  book={book}
-                  compact={view === "list"}
-                  onAddToCart={handleAddToCart}
-                />
-              ))}
-            </div>
+          {booksQuery.isLoading && (
+            <BookGridSkeleton
+              count={PAGE_SIZE}
+              compact={view === "list"}
+              className={gridClasses}
+            />
           )}
 
-          <Pagination
-            page={currentPage}
-            totalPages={totalPages}
-            onChange={(p) => setParam("page", String(p))}
-          />
+          {booksQuery.error && (
+            <p className="text-red-600">
+              Couldn't load books. Is the API running?
+            </p>
+          )}
+
+          {data && (
+            <>
+              <p className="mb-5 font-serif text-lg font-medium text-ink">
+                {data.totalCount === 0
+                  ? "Showing 0 books"
+                  : `Showing ${start}–${start + books.length - 1} of ${data.totalCount} books`}
+              </p>
+
+              {books.length === 0 ? (
+                <div className="rounded-2xl border border-gold/20 bg-card p-10 text-center">
+                  <p className="font-serif text-xl text-ink">
+                    No books match your search.
+                  </p>
+                  <button
+                    onClick={clearFilters}
+                    className="mt-3 font-medium text-gold hover:opacity-80"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              ) : (
+                <div
+                  className={`${gridClasses} transition-opacity ${booksQuery.isFetching ? "opacity-60" : ""}`}
+                >
+                  {books.map((book) => (
+                    <BookCard
+                      key={book.id}
+                      book={book}
+                      compact={view === "list"}
+                      onAddToCart={handleAddToCart}
+                    />
+                  ))}
+                </div>
+              )}
+
+              <Pagination
+                page={data.pageNumber}
+                totalPages={data.totalPages}
+                onChange={(p) => setParam("page", String(p))}
+              />
+            </>
+          )}
         </section>
       </div>
     </div>
