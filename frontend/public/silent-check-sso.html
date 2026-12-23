@@ -1,0 +1,9 @@
+<!-- Silent Check SSO: check if the user is logged in without reloading the entire application -->
+<!doctype html>
+<html>
+  <body>
+    <script>
+      parent.postMessage(location.href, location.origin);
+    </script>
+  </body>
+</html>

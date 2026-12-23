@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
-import { FaDiscord, FaXTwitter, FaInstagram, FaYoutube } from "react-icons/fa6";
+import {
+  FaFacebook,
+  FaXTwitter,
+  FaInstagram,
+  FaWhatsapp,
+} from "react-icons/fa6";
 import logo from "../assets/logo2.svg";
 
 const links = [
@@ -10,10 +15,10 @@ const links = [
 ];
 
 const socials = [
-  { icon: FaDiscord, label: "Discord" },
-  { icon: FaXTwitter, label: "X" },
+  { icon: FaFacebook, label: "Facebook" },
   { icon: FaInstagram, label: "Instagram" },
-  { icon: FaYoutube, label: "YouTube" },
+  { icon: FaXTwitter, label: "X" },
+  { icon: FaWhatsapp, label: "WhatsApp" },
 ];
 
 export default function Footer() {
