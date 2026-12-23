@@ -5,8 +5,8 @@ import assetUrl from "../services/asset-url";
 
 interface Props {
   book: Book;
-  onAddToCart?: (book: Book) => void;
-  onViewDetails?: (book: Book) => void;
+  onAddToCart?: () => void;
+  onViewDetails?: () => void;
   compact?: boolean;
 }
 
@@ -63,7 +63,7 @@ export default function BookCard({
           >
             {onViewDetails && (
               <button
-                onClick={() => onViewDetails(book)}
+                onClick={() => onViewDetails()}
                 className={`flex items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90 ${
                   compact ? "px-5" : "w-full"
                 }`}
@@ -73,7 +73,7 @@ export default function BookCard({
             )}
             {onAddToCart && (
               <button
-                onClick={() => onAddToCart(book)}
+                onClick={() => onAddToCart()}
                 className={`flex items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90 ${
                   compact ? "px-5" : "w-full"
                 }`}

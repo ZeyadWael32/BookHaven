@@ -20,6 +20,7 @@ public class CategoriesController : ApiControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     [ResponseCache(CacheProfileName = "Default30")]
     [ProducesResponseType(typeof(PagedResponse<CategoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { LayoutGrid, List, Search } from "lucide-react";
+import { ChevronDown, LayoutGrid, List, Search } from "lucide-react";
 import BookCard from "../components/BookCard";
 import BookGridSkeleton from "../components/BookGridSkeleton";
 import FilterSidebar from "../components/FilterSidebar";
@@ -76,7 +76,7 @@ export default function Shop() {
   const start = data ? (data.pageNumber - 1) * data.pageSize + 1 : 0;
 
   const gridClasses =
-    view === "grid" ? "grid gap-6 sm:grid-cols-2 xl:grid-cols-4" : "space-y-4";
+    view === "grid" ? "grid gap-6 sm:grid-cols-2 xl:grid-cols-4" : "space-y-6";
 
   // temporary
   const handleAddToCart = (book: Book) =>
@@ -111,17 +111,23 @@ export default function Shop() {
             />
           </div>
 
-          <select
-            value={sort}
-            onChange={(e) => setParam("sort", e.target.value)}
-            className="rounded-lg border border-gold/30 bg-card px-4 py-2.5 text-sm text-ink outline-none"
-          >
-            {sortOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                Sort by: {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={sort}
+              onChange={(e) => setParam("sort", e.target.value)}
+              className="rounded-lg border border-gold/30 bg-card px-4 py-2.5 text-sm text-ink outline-none appearance-none"
+            >
+              {sortOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  Sort by: {option.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={16}
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink/60"
+            />
+          </div>
 
           <button
             onClick={() => setParam("view", "grid")}
@@ -203,7 +209,10 @@ export default function Shop() {
                       key={book.id}
                       book={book}
                       compact={view === "list"}
-                      onAddToCart={handleAddToCart}
+                      onAddToCart={() => handleAddToCart(book)}
+                      onViewDetails={() =>
+                        console.log("View details for:", book.title)
+                      }
                     />
                   ))}
                 </div>

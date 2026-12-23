@@ -29,7 +29,13 @@ export default function RecommendedSection() {
         {data && (
           <div className={gridClasses}>
             {data.items.map((book) => (
-              <BookCard key={book.id} book={book} compact />
+              <BookCard
+                key={book.id}
+                book={book}
+                onViewDetails={() =>
+                  console.log("View details for:", book.title)
+                }
+              />
             ))}
           </div>
         )}
