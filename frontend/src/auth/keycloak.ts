@@ -6,6 +6,7 @@ export const keycloak = new Keycloak({
   clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID,
 });
 
+// Initialize Keycloak only once and reuse the promise for subsequent calls
 let initPromise: Promise<boolean> | null = null;
 
 export async function initKeycloak(): Promise<boolean> {

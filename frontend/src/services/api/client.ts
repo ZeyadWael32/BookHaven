@@ -10,12 +10,13 @@ const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+// attach bearer token before each request if the user is authenticated
 apiClient.interceptors.request.use(async (config) => {
   if (keycloak.authenticated) {
     try {
       await keycloak.updateToken(30); // Refresh token if it's about to expire in 30 seconds
     } catch {
-      console.error("Failed to refresh token");
+      keycloak.login(); // Redirect to login if session has expired or token refresh fails
     }
     config.headers.Authorization = `Bearer ${keycloak.token}`;
   }
