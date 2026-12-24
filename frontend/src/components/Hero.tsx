@@ -30,7 +30,7 @@ export default function Hero() {
 
           <Link
             to="/shop"
-            className="inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 text-white font-semibold shadow-lg shadow-gold/50 transition-all duration-200 hover:translate-y-[-2px] hover:shadow-gold/70"
+            className="inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 text-white font-semibold shadow-lg shadow-gold/50 hover:shadow-gold/70 transition-all duration-200 hover:translate-y-[-2px] dark:bg-navy dark:hover:shadow-navy/70 dark:shadow-navy/50"
           >
             Explore More <ArrowRight className="w-6 h-6" />
           </Link>

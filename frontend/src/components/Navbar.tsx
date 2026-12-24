@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Moon, Sun, User } from "lucide-react";
+import { User } from "lucide-react";
 import logo from "../assets/logo.svg";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
@@ -59,7 +59,7 @@ export default function Navbar() {
                   href={accountUrl}
                   className={`flex items-center gap-1 font-sans ${textColor} hover:opacity-80 transition-opacity duration-200 dark:hover:text-white/80 cursor-pointer`}
                 >
-                  <User size={20} fill="currentColor" />
+                  <User size={20} />
                   <span>Account</span>
                 </a>
 
@@ -93,17 +93,16 @@ export default function Navbar() {
           <div className="w-px h-8 bg-gray-300"></div>
 
           {/* Theme Icon */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="text-gold transition-transform duration-200 hover:scale-110"
-          >
-            {theme === "dark" ? (
-              <Moon className="h-7 w-7 text-navy" fill="currentColor" />
-            ) : (
-              <Sun className="h-7 w-7" fill="currentColor" />
-            )}
-          </button>
+          <label htmlFor="theme-switch" className="switch">
+            <input
+              id="theme-switch"
+              type="checkbox"
+              checked={theme === "light"}
+              onChange={toggleTheme}
+            />
+            <span className="slider" />
+            <span className="decoration" />
+          </label>
         </div>
       </div>
     </nav>
