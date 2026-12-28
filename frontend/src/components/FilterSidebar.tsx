@@ -117,7 +117,7 @@ export default function FilterSidebar({
 
       <button
         onClick={onClear}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-2.5 font-semibold text-white transition hover:opacity-90"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-gold py-2.5 font-semibold text-white transition hover:opacity-90 cursor-pointer"
       >
         <RotateCcw className="h-4 w-4" />
         Clear Filters

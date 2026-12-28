@@ -1,8 +1,8 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { User } from "lucide-react";
 import logo from "../assets/logo.svg";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 
 const links = [
   { name: "Home", path: "/" },
@@ -14,11 +14,12 @@ const links = [
 export default function Navbar() {
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const { isAuthenticated, isLoading, login, register, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, login, register, logout } =
+    useAuth();
+  const { count } = useCart();
   const isHome = location.pathname === links[0].path;
-  const navBg = isHome ? "bg-transparent" : "bg-cream dark:bg-page";
+  const navBg = isHome ? "backdrop-blur-[2px]" : "bg-cream dark:bg-page";
   const textColor = isHome ? "text-white" : "text-ink";
-  const accountUrl = `${import.meta.env.VITE_KEYCLOAK_URL}/realms/${import.meta.env.VITE_KEYCLOAK_REALM}/account?referrer=BookHaven&referrer_uri=${encodeURIComponent(window.location.origin)}`;
 
   return (
     <nav
@@ -37,7 +38,7 @@ export default function Navbar() {
               key={link.name}
               to={link.path}
               className={({ isActive }) =>
-                `font-sans ${textColor} text-ink hover:opacity-80 transition-opacity duration-200 ${
+                `font-sans ${textColor} hover:opacity-80 transition-all duration-200 dark:hover:text-white/80 cursor-pointer ${
                   isActive && link.path !== "/"
                     ? "border-b-2 border-gold dark:border-navy"
                     : ""
@@ -45,6 +46,11 @@ export default function Navbar() {
               }
             >
               {link.name}
+              {link.path === "/cart" && count > 0 && (
+                <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-white">
+                  {count}
+                </span>
+              )}
             </NavLink>
           ))}
         </div>
@@ -55,14 +61,9 @@ export default function Navbar() {
           {!isLoading &&
             (isAuthenticated ? (
               <>
-                <a
-                  href={accountUrl}
-                  className={`flex items-center gap-1 font-sans ${textColor} hover:opacity-80 transition-opacity duration-200 dark:hover:text-white/80 cursor-pointer`}
-                >
-                  <User size={20} />
-                  <span>Account</span>
-                </a>
-
+                <span className={`font-sans ${textColor} text-ink`}>
+                  Hi, {user?.username}
+                </span>
                 <button
                   onClick={logout}
                   className={
@@ -76,7 +77,7 @@ export default function Navbar() {
               <>
                 <button
                   onClick={() => login()}
-                  className={`font-sans ${textColor} hover:opacity-80 transition-colors duration-200 dark:hover:text-white/80 cursor-pointer`}
+                  className={`font-sans ${textColor} hover:opacity-80 transition-all duration-200 dark:hover:text-white/80 cursor-pointer`}
                 >
                   Login
                 </button>

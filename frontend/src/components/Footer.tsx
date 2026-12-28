@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import {
   FaFacebook,
   FaXTwitter,
@@ -6,13 +5,6 @@ import {
   FaWhatsapp,
 } from "react-icons/fa6";
 import logo from "../assets/logo2.svg";
-
-const links = [
-  { to: "/", label: "Home" },
-  { to: "/shop", label: "Shop" },
-  { to: "/cart", label: "Cart" },
-  { to: "/about", label: "About" },
-];
 
 const socials = [
   { icon: FaFacebook, label: "Facebook" },
@@ -32,17 +24,15 @@ export default function Footer() {
           </p>
         </div>
 
-        <nav className="flex gap-6 md:justify-center md:border-l md:border-white/20">
-          {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="text-sm hover:text-white/70 transition-colors duration-200"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="relative flex flex-col gap-2 md:justify-center md:pl-6 md:self-center md:before:absolute md:before:-left-12 md:before:top-1/2 md:before:h-6 md:before:-translate-y-1/2 md:before:border-l md:before:border-white/20">
+          <h3 className="font-serif text-lg font-semibold text-white">
+            Contact Us
+          </h3>
+          <p className="text-sm text-white/80">
+            Email: zeyaddwael932006@gmail.com
+          </p>
+          <p className="text-sm text-white/80">Phone: +201093804007</p>
+        </div>
 
         <div className="flex gap-6 md:justify-center md:border-l md:border-white/20">
           {socials.map(({ icon: Icon, label }) => (

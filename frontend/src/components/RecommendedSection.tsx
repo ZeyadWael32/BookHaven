@@ -21,9 +21,7 @@ export default function RecommendedSection() {
           linkTo="/shop"
         />
 
-        {isLoading && (
-          <BookGridSkeleton count={4} compact className={gridClasses} />
-        )}
+        {isLoading && <BookGridSkeleton count={4} className={gridClasses} />}
         {error && <p className="mt-8 text-red-600">Error: {error.message}</p>}
 
         {data && (

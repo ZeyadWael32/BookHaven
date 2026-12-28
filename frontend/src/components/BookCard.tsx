@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { BookOpen, ShoppingCart } from "lucide-react";
 import type { Book } from "../types/book";
 import assetUrl from "../services/asset-url";
 
@@ -64,17 +64,18 @@ export default function BookCard({
             {onViewDetails && (
               <button
                 onClick={() => onViewDetails()}
-                className={`flex items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90 ${
+                className={`flex items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90 cursor-pointer ${
                   compact ? "px-5" : "w-full"
                 }`}
               >
-                View Details
+                <BookOpen className="h-4 w-4" />
+                View details
               </button>
             )}
             {onAddToCart && (
               <button
                 onClick={() => onAddToCart()}
-                className={`flex items-center justify-center gap-2 rounded-md bg-navy py-2 text-sm font-medium text-white transition hover:opacity-90 ${
+                className={`flex items-center justify-center gap-2 rounded-md bg-gold py-2 text-sm font-medium text-white transition hover:opacity-90 cursor-pointer ${
                   compact ? "px-5" : "w-full"
                 }`}
               >

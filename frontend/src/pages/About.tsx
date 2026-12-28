@@ -56,7 +56,7 @@ export default function About() {
 
         <Link
           to="/shop"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-semibold text-white shadow-lg transition hover:opacity-90"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 text-white font-semibold shadow-lg shadow-gold/50 hover:shadow-gold/70 transition-all duration-200 hover:translate-y-[-2px] dark:bg-navy dark:hover:shadow-navy/70 dark:shadow-navy/50"
         >
           Explore Our Collection
           <ArrowRight className="h-5 w-5" />

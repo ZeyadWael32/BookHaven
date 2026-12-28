@@ -11,10 +11,15 @@ import { useDebounce } from "../hooks/useDebounce";
 import type { Book } from "../types/book";
 import { getBooks } from "../services/api/books";
 import { getCategories } from "../services/api/categories";
+import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 
 const PAGE_SIZE = 12;
 
 export default function Shop() {
+  const { isAuthenticated, login } = useAuth();
+  const { addToCart } = useCart();
+  const [notice, setNotice] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
 
   const q = searchParams.get("q") ?? "";
@@ -71,16 +76,26 @@ export default function Shop() {
     staleTime: 5 * 60 * 1000,
   });
 
+  async function handleAddToCart(book: Book) {
+    if (!isAuthenticated) {
+      login(); // adding to a server cart needs an account
+      return;
+    }
+    try {
+      await addToCart(book.id);
+      setNotice(`"${book.title}" was added to your cart`);
+    } catch {
+      setNotice("Couldn't add it to your cart. Please try again.");
+    }
+    setTimeout(() => setNotice(""), 2500);
+  }
+
   const data = booksQuery.data;
   const books = data?.items ?? [];
   const start = data ? (data.pageNumber - 1) * data.pageSize + 1 : 0;
 
   const gridClasses =
     view === "grid" ? "grid gap-6 sm:grid-cols-2 xl:grid-cols-4" : "space-y-6";
-
-  // temporary
-  const handleAddToCart = (book: Book) =>
-    console.log("Add to cart:", book.title);
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-10">
@@ -115,7 +130,7 @@ export default function Shop() {
             <select
               value={sort}
               onChange={(e) => setParam("sort", e.target.value)}
-              className="rounded-lg border border-gold/30 bg-card px-4 py-2.5 text-sm text-ink outline-none appearance-none"
+              className="rounded-lg border border-gold/30 bg-card px-4 py-2.5 text-sm text-ink outline-none appearance-none cursor-pointer"
             >
               {sortOptions.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -132,7 +147,7 @@ export default function Shop() {
           <button
             onClick={() => setParam("view", "grid")}
             aria-label="Grid view"
-            className={`rounded-lg border p-2.5 ${
+            className={`rounded-lg border p-2.5 cursor-pointer ${
               view === "grid"
                 ? "border-gold bg-gold text-white"
                 : "border-gold/30 bg-card text-ink"
@@ -143,7 +158,7 @@ export default function Shop() {
           <button
             onClick={() => setParam("view", "list")}
             aria-label="List view"
-            className={`rounded-lg border p-2.5 ${
+            className={`rounded-lg border p-2.5 cursor-pointer ${
               view === "list"
                 ? "border-gold bg-gold text-white"
                 : "border-gold/30 bg-card text-ink"
@@ -195,7 +210,7 @@ export default function Shop() {
                   </p>
                   <button
                     onClick={clearFilters}
-                    className="mt-3 font-medium text-gold hover:opacity-80"
+                    className="mt-3 font-medium text-gold hover:opacity-80 cursor-pointer"
                   >
                     Clear filters
                   </button>
@@ -227,6 +242,11 @@ export default function Shop() {
           )}
         </section>
       </div>
+      {notice && (
+        <div className="fixed bottom-6 right-6 z-50 rounded-lg bg-gold dark:bg-navy px-5 py-3 text-sm text-white shadow-lg">
+          {notice}
+        </div>
+      )}
     </div>
   );
 }
