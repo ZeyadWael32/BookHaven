@@ -38,7 +38,7 @@ export default function Navbar() {
               key={link.name}
               to={link.path}
               className={({ isActive }) =>
-                `font-sans ${textColor} hover:opacity-80 transition-all duration-200 dark:hover:text-white/80 cursor-pointer ${
+                `font-sans ${textColor} hover:opacity-80 transition-colors duration-200 dark:hover:text-white/80 cursor-pointer ${
                   isActive && link.path !== "/"
                     ? "border-b-2 border-gold dark:border-navy"
                     : ""
