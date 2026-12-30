@@ -1,9 +1,12 @@
-import { Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import OrderSuccess from "./pages/OrderSuccess";
+import OrderCancel from "./pages/OrderCancel";
 import About from "./pages/About";
 
 export default function App() {
@@ -12,15 +15,21 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
+        <Route path="/about" element={<About />} />
+
+        {/* Pages that need a logged-in user */}
         <Route
-          path="/cart"
           element={
             <ProtectedRoute>
-              <Cart />
+              <Outlet />
             </ProtectedRoute>
           }
-        />
-        <Route path="/about" element={<About />} />
+        >
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order/:id/success" element={<OrderSuccess />} />
+          <Route path="/order/:id/cancel" element={<OrderCancel />} />
+        </Route>
       </Route>
     </Routes>
   );

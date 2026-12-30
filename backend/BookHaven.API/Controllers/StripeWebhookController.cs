@@ -32,8 +32,10 @@ public class StripeWebhookController : ControllerBase
         {
             stripeEvent = EventUtility.ConstructEvent(json, Request.Headers["Stripe-Signature"], webhookSecret, throwOnApiVersionMismatch: false);
         }
-        catch (StripeException)
+        catch (Exception ex)
         {
+            Console.WriteLine($"WEBHOOK ERROR: {ex.Message}");
+            Console.WriteLine($"STACK: {ex.StackTrace}");
             return BadRequest();
         }
 

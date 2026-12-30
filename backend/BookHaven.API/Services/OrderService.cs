@@ -57,8 +57,6 @@ public class OrderService : IOrderService
         order.OrderTotal = order.OrderDetails.Sum(od => od.Quantity * od.UnitPrice);
 
         await _unitOfWork.Orders.CreateAsync(order, cancellationToken);
-        cart.Items.Clear(); // Clear the cart after creating the order
-        cart.UpdatedAt = DateTime.UtcNow; 
 
         await _unitOfWork.SaveAsync(cancellationToken);
 

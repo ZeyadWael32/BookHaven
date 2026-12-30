@@ -11,11 +11,13 @@ public class PaymentService : IPaymentService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IConfiguration _config;
+    private readonly ICartService _cartService;
 
-    public PaymentService(IUnitOfWork unitOfWork, IConfiguration config)
+    public PaymentService(IUnitOfWork unitOfWork, IConfiguration config, ICartService cartService)
     {
         _unitOfWork = unitOfWork;
         _config = config;
+        _cartService = cartService;
     }
 
     public async Task<ServiceResult<CheckoutSessionDto>> CreateCheckoutSessionAsync(int orderId, string userId, CancellationToken cancellationToken = default)
@@ -138,6 +140,8 @@ public class PaymentService : IPaymentService
                 order.PaymentIntentId = session.PaymentIntentId;
                 order.StripeSessionId = session.Id;
                 await _unitOfWork.SaveAsync(cancellationToken);
+
+                await _cartService.ClearCartAsync(order.UserId, cancellationToken);
 
                 if (order.OrderStatus == SD.OrderStatus.Cancelled)
                     await RefundAsync(order, cancellationToken);

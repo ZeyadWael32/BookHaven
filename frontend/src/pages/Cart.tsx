@@ -211,15 +211,14 @@ export default function Cart() {
               </span>
             </div>
 
-            {/* Stripe checkout is wired up in the next step */}
-            <button
-              disabled={isUpdating}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-gold py-3 font-semibold text-white transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
+            <Link
+              to="/checkout"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-gold py-3 font-semibold text-white transition hover:opacity-90"
             >
               <CreditCard className="h-5 w-5" />
               Proceed to Checkout
               <ArrowRight className="h-5 w-5" />
-            </button>
+            </Link>
           </aside>
         </div>
       )}

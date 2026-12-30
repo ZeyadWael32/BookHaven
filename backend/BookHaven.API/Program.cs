@@ -162,6 +162,12 @@ app.UseRouting();
 
 app.UseCors("AllowAll");
 
+app.Use(async (context, next) =>
+{
+    context.Request.EnableBuffering();
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 
