@@ -5,8 +5,10 @@ import { useCart } from "../context/CartContext";
 import { useEffect, useState } from "react";
 import { useLocation, Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import { getOrders } from "../services/api/orders";
+import { useQuery } from "@tanstack/react-query";
 
-const baseLinks = [
+const links = [
   { name: "Home", path: "/" },
   { name: "Shop", path: "/shop" },
   { name: "Cart", path: "/cart" },
@@ -20,17 +22,12 @@ export default function Navbar() {
     useAuth();
   const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
-
   const isHome = location.pathname === "/";
 
   // On Home the bar is see-through, but never while the mobile menu is open
   const overHero = isHome && !menuOpen;
   const navBg = overHero ? "backdrop-blur-[2px]" : "bg-cream dark:bg-page";
   const textColor = overHero ? "text-white" : "text-ink";
-
-  const links = isAuthenticated
-    ? [...baseLinks, { name: "My Orders", path: "/orders" }]
-    : baseLinks;
 
   // Close the mobile menu when the route changes
   useEffect(() => {
@@ -43,6 +40,15 @@ export default function Navbar() {
         {count}
       </span>
     ) : null;
+
+  const ordersQuery = useQuery({
+    queryKey: ["my-orders"],
+    queryFn: getOrders,
+    enabled: isAuthenticated,
+  });
+
+  const hasOrders =
+    !ordersQuery.isLoading && (ordersQuery.data?.length ?? 0) > 0;
 
   return (
     <nav
@@ -61,7 +67,7 @@ export default function Navbar() {
               key={link.name}
               to={link.path}
               className={({ isActive }) =>
-                `whitespace-nowrap font-sans ${textColor} cursor-pointer transition-colors duration-200 hover:opacity-80 dark:hover:text-white/80 ${
+                `whitespace-nowrap font-sans ${textColor} cursor-pointer transition-opacity duration-200 hover:opacity-80 dark:hover:text-white/80 ${
                   isActive && link.path !== "/"
                     ? "border-b-2 border-gold dark:border-navy"
                     : ""
@@ -72,6 +78,18 @@ export default function Navbar() {
               {cartBadge(link.path)}
             </NavLink>
           ))}
+          {hasOrders && (
+            <NavLink
+              to="/orders"
+              className={({ isActive }) =>
+                `whitespace-nowrap font-sans ${textColor} transition-opacity duration-200 hover:opacity-80 ${
+                  isActive ? "border-b-2 border-gold dark:border-navy" : ""
+                }`
+              }
+            >
+              Orders
+            </NavLink>
+          )}
         </div>
 
         {/* Right side */}
@@ -157,6 +175,18 @@ export default function Navbar() {
               {cartBadge(link.path)}
             </NavLink>
           ))}
+          {hasOrders && (
+            <NavLink
+              to="/orders"
+              className={({ isActive }) =>
+                `block border-b border-gold/10 py-3 font-sans ${
+                  isActive ? "text-gold" : ""
+                }`
+              }
+            >
+              Orders
+            </NavLink>
+          )}
 
           {!isLoading && (
             <div className="mt-4 flex items-center gap-4">
