@@ -1,10 +1,12 @@
-import { Link, NavLink, useLocation } from "react-router-dom";
 import logo from "../assets/logo.svg";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { useEffect, useState } from "react";
+import { useLocation, Link, NavLink } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 
-const links = [
+const baseLinks = [
   { name: "Home", path: "/" },
   { name: "Shop", path: "/shop" },
   { name: "Cart", path: "/cart" },
@@ -17,28 +19,49 @@ export default function Navbar() {
   const { user, isAuthenticated, isLoading, login, register, logout } =
     useAuth();
   const { count } = useCart();
-  const isHome = location.pathname === links[0].path;
-  const navBg = isHome ? "backdrop-blur-[2px]" : "bg-cream dark:bg-page";
-  const textColor = isHome ? "text-white" : "text-ink";
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const isHome = location.pathname === "/";
+
+  // On Home the bar is see-through, but never while the mobile menu is open
+  const overHero = isHome && !menuOpen;
+  const navBg = overHero ? "backdrop-blur-[2px]" : "bg-cream dark:bg-page";
+  const textColor = overHero ? "text-white" : "text-ink";
+
+  const links = isAuthenticated
+    ? [...baseLinks, { name: "My Orders", path: "/orders" }]
+    : baseLinks;
+
+  // Close the mobile menu when the route changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  const cartBadge = (path: string) =>
+    path === "/cart" && count > 0 ? (
+      <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-white">
+        {count}
+      </span>
+    ) : null;
 
   return (
     <nav
       className={`fixed top-0 z-50 w-full shadow-sm ${navBg} dark:shadow-lg`}
     >
-      <div className="mx-auto flex items-center justify-between px-6 py-5">
+      <div className="mx-auto flex items-center justify-between px-6 py-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10 xl:px-16">
         {/* Logo */}
-        <Link to="/" className="ml-20">
-          <img src={logo} alt="Logo" className="h-10 w-auto" />
+        <Link to="/" className="shrink-0">
+          <img src={logo} alt="BookHaven" className="h-10 w-auto" />
         </Link>
 
-        {/* Nav Links */}
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden md:flex items-center gap-8">
+        {/* Desktop links (laptops and up) */}
+        <div className="hidden items-center gap-6 lg:flex xl:gap-8">
           {links.map((link) => (
             <NavLink
               key={link.name}
               to={link.path}
               className={({ isActive }) =>
-                `font-sans ${textColor} hover:opacity-80 transition-colors duration-200 dark:hover:text-white/80 cursor-pointer ${
+                `whitespace-nowrap font-sans ${textColor} cursor-pointer transition-colors duration-200 hover:opacity-80 dark:hover:text-white/80 ${
                   isActive && link.path !== "/"
                     ? "border-b-2 border-gold dark:border-navy"
                     : ""
@@ -46,54 +69,53 @@ export default function Navbar() {
               }
             >
               {link.name}
-              {link.path === "/cart" && count > 0 && (
-                <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-white">
-                  {count}
-                </span>
-              )}
+              {cartBadge(link.path)}
             </NavLink>
           ))}
         </div>
 
-        {/* Right side: Login, Register, Theme */}
-        <div className="flex items-center mr-20 gap-4">
-          {/* wait for keycloak to load before showing login/register buttons, so the buttons don't flash on page load */}
-          {!isLoading &&
-            (isAuthenticated ? (
-              <>
-                <span className={`font-sans ${textColor} text-ink`}>
-                  Hi, {user?.username}
-                </span>
-                <button
-                  onClick={logout}
-                  className={
-                    "bg-gold text-white px-4 py-2.5 rounded-full font-sans text-sm hover:bg-gold/80 transition-colors duration-200 dark:bg-navy dark:hover:bg-navy/80 cursor-pointer"
-                  }
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  onClick={() => login()}
-                  className={`font-sans ${textColor} hover:opacity-80 transition-all duration-200 dark:hover:text-white/80 cursor-pointer`}
-                >
-                  Login
-                </button>
-                <button
-                  onClick={register}
-                  className="bg-gold text-white px-4 py-2.5 rounded-full font-sans text-sm hover:bg-gold/80 transition-colors duration-200 dark:bg-navy dark:hover:bg-navy/80 cursor-pointer"
-                >
-                  Register
-                </button>
-              </>
-            ))}
+        {/* Right side */}
+        <div className="flex items-center justify-end gap-4">
+          {/* Wait for Keycloak so the buttons don't flash on page load */}
+          {!isLoading && (
+            <div className="hidden items-center gap-4 lg:flex">
+              {isAuthenticated ? (
+                <>
+                  <span
+                    className={`hidden max-w-32 truncate font-sans xl:block ${textColor}`}
+                  >
+                    Hi, {user?.username}
+                  </span>
+                  <button
+                    onClick={logout}
+                    className="cursor-pointer rounded-full bg-gold px-4 py-2.5 font-sans text-sm text-white transition-colors duration-200 hover:bg-gold/80 dark:bg-navy dark:hover:bg-navy/80"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => login()}
+                    className={`font-sans ${textColor} cursor-pointer transition-all duration-200 hover:opacity-80 dark:hover:text-white/80`}
+                  >
+                    Login
+                  </button>
+                  <button
+                    onClick={register}
+                    className="cursor-pointer rounded-full bg-gold px-4 py-2.5 font-sans text-sm text-white transition-colors duration-200 hover:bg-gold/80 dark:bg-navy dark:hover:bg-navy/80"
+                  >
+                    Register
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
           {/* Divider */}
-          <div className="w-px h-8 bg-gray-300"></div>
+          <div className="hidden h-8 w-px bg-gray-300 lg:block"></div>
 
-          {/* Theme Icon */}
+          {/* Theme switch */}
           <label htmlFor="theme-switch" className="switch">
             <input
               id="theme-switch"
@@ -104,8 +126,67 @@ export default function Navbar() {
             <span className="slider" />
             <span className="decoration" />
           </label>
+
+          {/* Hamburger (phones and tablets) */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className={`lg:hidden ${textColor}`}
+          >
+            {menuOpen ? (
+              <X className="h-6 w-6" />
+            ) : (
+              <Menu className="h-6 w-6" />
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Mobile and tablet menu panel */}
+      {menuOpen && (
+        <div className="border-t border-gold/20 px-6 pb-6 pt-2 text-ink lg:hidden">
+          {links.map((link) => (
+            <NavLink
+              key={link.name}
+              to={link.path}
+              className={({ isActive }) =>
+                `block border-b border-gold/10 py-3 font-sans ${isActive ? "text-gold" : ""}`
+              }
+            >
+              {link.name}
+              {cartBadge(link.path)}
+            </NavLink>
+          ))}
+
+          {!isLoading && (
+            <div className="mt-4 flex items-center gap-4">
+              {isAuthenticated ? (
+                <>
+                  <span className="font-sans">Hi, {user?.username}</span>
+                  <button
+                    onClick={logout}
+                    className="rounded-full bg-gold px-4 py-2.5 text-sm text-white dark:bg-navy"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button onClick={() => login()} className="font-sans">
+                    Login
+                  </button>
+                  <button
+                    onClick={register}
+                    className="rounded-full bg-gold px-4 py-2.5 text-sm text-white dark:bg-navy"
+                  >
+                    Register
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

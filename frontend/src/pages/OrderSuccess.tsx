@@ -3,10 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { getOrder } from "../services/api/orders";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 export default function OrderSuccess() {
+  usePageTitle("Order Success");
   const { id } = useParams();
   const orderId = Number(id);
   const queryClient = useQueryClient();

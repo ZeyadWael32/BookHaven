@@ -6,6 +6,7 @@ import { createOrder, startCheckout } from "../services/api/orders";
 import { getErrorMessage } from "../services/api/errors";
 import { useCart } from "../context/CartContext";
 import type { ShippingDetails } from "../types/order";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -40,6 +41,7 @@ const fields: {
 ];
 
 export default function Checkout() {
+  usePageTitle("Checkout");
   const navigate = useNavigate();
   const { items, subtotal, isLoading } = useCart();
   const [form, setForm] = useState<ShippingDetails>(emptyForm);

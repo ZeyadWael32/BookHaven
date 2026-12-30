@@ -10,6 +10,7 @@ import {
 import { useCart } from "../context/CartContext";
 import type { CartItem } from "../types/cart";
 import assetUrl from "../services/asset-url";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const money = (num: number) => `$${num.toFixed(2)}`;
 
@@ -51,6 +52,7 @@ function QuantityStepper({
 }
 
 export default function Cart() {
+  usePageTitle("Your Cart");
   const {
     items,
     subtotal,

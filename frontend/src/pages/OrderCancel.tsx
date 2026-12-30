@@ -3,8 +3,10 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cancelOrder, getOrder, startCheckout } from "../services/api/orders";
 import { getErrorMessage } from "../services/api/errors";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 export default function OrderCancel() {
+  usePageTitle("Order Cancelled");
   const { id } = useParams();
   const orderId = Number(id);
   const queryClient = useQueryClient();

@@ -8,6 +8,7 @@ import {
   Target,
   Truck,
 } from "lucide-react";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const features = [
   {
@@ -35,6 +36,7 @@ const stats = [
 ];
 
 export default function About() {
+  usePageTitle("About");
   return (
     <div className="bg-page">
       {/* Intro */}

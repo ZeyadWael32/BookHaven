@@ -13,10 +13,12 @@ import { getBooks } from "../services/api/books";
 import { getCategories } from "../services/api/categories";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const PAGE_SIZE = 12;
 
 export default function Shop() {
+  usePageTitle("Shop");
   const { isAuthenticated, login } = useAuth();
   const { addToCart } = useCart();
   const [notice, setNotice] = useState("");
