@@ -22,6 +22,7 @@ export default function Shop() {
   const { isAuthenticated, login } = useAuth();
   const { addToCart } = useCart();
   const [notice, setNotice] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const q = searchParams.get("q") ?? "";
@@ -173,14 +174,28 @@ export default function Shop() {
 
       {/* Sidebar + results */}
       <div className="mt-10 grid gap-8 lg:grid-cols-[260px_1fr]">
-        <FilterSidebar
-          categories={categoriesQuery.data?.items ?? []}
-          selectedCategoryId={categoryId}
-          onSelectCategory={(id) => setParam("category", id ? String(id) : "")}
-          selectedPriceId={priceId}
-          onSelectPrice={(id) => setParam("price", id ?? "")}
-          onClear={clearFilters}
-        />
+        <div>
+          <button
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg border border-gold/30 bg-card py-2.5 font-medium text-ink lg:hidden"
+          >
+            {filtersOpen ? "Hide filters" : "Show filters"}
+          </button>
+
+          <div className={filtersOpen ? "block" : "hidden lg:block"}>
+            <FilterSidebar
+              categories={categoriesQuery.data?.items ?? []}
+              categoriesError={categoriesQuery.isError}
+              selectedCategoryId={categoryId}
+              onSelectCategory={(id) =>
+                setParam("category", id ? String(id) : "")
+              }
+              selectedPriceId={priceId}
+              onSelectPrice={(id) => setParam("price", id ?? "")}
+              onClear={clearFilters}
+            />
+          </div>
+        </div>
 
         <section>
           {booksQuery.isLoading && (

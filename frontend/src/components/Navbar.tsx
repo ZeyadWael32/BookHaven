@@ -154,7 +154,11 @@ export default function Navbar() {
             {menuOpen ? (
               <X className="h-6 w-6" />
             ) : (
-              <Menu className="h-6 w-6" />
+              <Menu
+                className={`h-6 w-6 ${
+                  isHome && theme === "dark" ? "text-navy!" : ""
+                }`}
+              />
             )}
           </button>
         </div>
